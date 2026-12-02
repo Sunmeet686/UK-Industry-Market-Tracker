@@ -77,13 +77,19 @@ def clean_data():
     ]
 
     df_salary = df_salary[df_salary.iloc[:, 0].isin(industries)]
-
     df_salary.iloc[:, 0] = df_salary.iloc[:, 0].str.replace(",", ";")
     df_salary.iloc[:, 0] = df_salary.iloc[:, 0].str.replace("And", "&")
     df_salary.iloc[:, 0] = df_salary.iloc[:, 0].str.capitalize()
     df_salary.columns = ["Industry", "Mean_Salary"]
+    df_salary.replace({
+    'Water supply; sewerage; waste management & remediation activities': 'Water supply; sewerage; waste & remediation activities',
+    'Wholesale & retail trade; repair of motor vehicles & motorcycles': 'Wholesale & retail trade; repair of motor vehicles and motorcycles',
+    'Transportation & storage': 'Transport & storage',
+    'Professional; scientific & technical activities': 'Professional scientific & technical activities',
+    'Public administration & defence; compulsory social security': 'Public admin & defence; compulsory social security',
+}, inplace=True)
 
-    df_salary.to_csv('data/processed/salaries_industries02sep2026.csv', index=False)
+    df_salary.to_csv('data/processed/salaries_industries02sep2026.csv',index=False)
 
     print("\nData cleaned successfully.")
 

@@ -17,6 +17,8 @@ async function loadIndustries(dropdownId) {
   });
 }
 
+loadIndustries("industry-select-left"); // Load industries when the page loads
+
 async function getIndustryData(industryNames) {
     const names = encodeURIComponent(industryNames.join(","));
 
@@ -43,14 +45,27 @@ async function detailChange(industry, selected) {
     }
 
     const demanddata = await response_demand.json();
+    console.log(demanddata)
     const quarter1 = (demanddata[demanddata.length - 1][industry]);
+    console.log(quarter1)
     const quarter2 = (demanddata[demanddata.length - 5][industry]);
+    console.log(quarter2)
     const change = ((quarter1 - quarter2)/quarter2) * 100;
 
     let salary = 0
+    let salaryElement = null;
+    let demandElement = null;
+
+    if (selected === "left"){
+        demandElement = document.getElementById("demand-change1");
+        salaryElement = document.getElementById("mean-salary1");
+    } else{
+        demandElement = document.getElementById("demand-change2")
+        salaryElement = document.getElementById("mean-salary2");
+    }
 
     if (industry === "Private households" || industry === "Total services" || industry === "All Jobs"){
-        salary = 0
+        salary = "N/A"
     } else{   
         const response_salary = await fetch(
         `${API_BASE}/api/industries/${industry}/salary`
@@ -61,22 +76,13 @@ async function detailChange(industry, selected) {
         }
         const salarydata = await response_salary.json();
         salary = (salarydata[0]["Mean_Salary"]);
-    }
-
-    let demandElement = null;
-    let salaryElement = null;
-
-    if (selected === "left"){
-        demandElement = document.getElementById("demand-change1");
-        salaryElement = document.getElementById("mean-salary1");
-    } else{
-        demandElement = document.getElementById("demand-change2")
-        salaryElement = document.getElementById("mean-salary2");
-    }
+        console.log(salary)
+        console.log(salarydata[0]["Mean_Salary"])
+        console.log(salarydata)
+    };
 
     demandElement.textContent = change.toFixed(2) + "%";
-    salaryElement.textContent = 
-    salary.toLocaleString("en-GB", {
+    salaryElement.textContent = salary === "N/A" ? "N/A" : salary.toLocaleString("en-GB", {
         style: "currency",
         currency: "GBP",
         maximumFractionDigits: 0
@@ -153,8 +159,6 @@ function createChart(chartData) {
         }
     });
 }
-
-loadIndustries("industry-select-left"); // Load industries when the page loads
 
 function updateChart() {
     const industry1 = document.getElementById("industry-select-left").value;
