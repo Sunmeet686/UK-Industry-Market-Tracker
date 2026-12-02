@@ -45,11 +45,8 @@ async function detailChange(industry, selected) {
     }
 
     const demanddata = await response_demand.json();
-    console.log(demanddata)
     const quarter1 = (demanddata[demanddata.length - 1][industry]);
-    console.log(quarter1)
     const quarter2 = (demanddata[demanddata.length - 5][industry]);
-    console.log(quarter2)
     const change = ((quarter1 - quarter2)/quarter2) * 100;
 
     let salary = 0
@@ -76,9 +73,6 @@ async function detailChange(industry, selected) {
         }
         const salarydata = await response_salary.json();
         salary = (salarydata[0]["Mean_Salary"]);
-        console.log(salary)
-        console.log(salarydata[0]["Mean_Salary"])
-        console.log(salarydata)
     };
 
     demandElement.textContent = change.toFixed(2) + "%";
